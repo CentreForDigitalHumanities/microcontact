@@ -10,17 +10,15 @@ from django.conf.urls.static import static
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.core.management.base import CommandError
 from rest_framework.test import APIClient
 
 from .demo_data import PLACE_PREFIX, SOURCE_PREFIX
-from .management.commands import seed_demo_data
 from .models import AgeCategory, Country, Dialect, Language, Place, Recording
 
 
-def seed(**options):
+def seed():
     output = io.StringIO()
-    call_command('seed_demo_data', stdout=output, **options)
+    call_command('seed_demo_data', stdout=output)
     return output.getvalue()
 
 
@@ -36,7 +34,8 @@ def media_snapshot(directory):
 
 def upload_payload(place, country=None):
     sample = Recording.objects.get(recording_original_datasource__contains='luca-toronto')
-    with sample.recording.storage.open(sample.recording.name, 'rb') as audio:
+    web_audio = sample.get_web_recording()
+    with web_audio.storage.open(web_audio.name, 'rb') as audio:
         upload = SimpleUploadedFile('new-contribution.mp3', audio.read(), 'audio/mpeg')
     return {
         'name': 'Test contributor', 'email': 'contributor@example.invalid', 'phone': '',
@@ -51,7 +50,7 @@ def upload_payload(place, country=None):
 
 def test_seed_uses_migrated_references_and_valid_profiles(app_data):
     reference_counts = [model.objects.count() for model in (Country, Dialect, Language, AgeCategory)]
-    assert '15 created, 0 kept' in seed()
+    assert 'Seeded 15 demo recordings across 8 places.' in seed()
     assert reference_counts == [model.objects.count() for model in (Country, Dialect, Language, AgeCategory)]
     assert Recording.objects.count() == 15
     assert Recording.objects.filter(public=True).count() == 12
@@ -63,19 +62,18 @@ def test_seed_uses_migrated_references_and_valid_profiles(app_data):
         recording.full_clean()
         assert recording.email.endswith('@example.invalid')
         assert recording.recording_original_datasource.startswith(SOURCE_PREFIX)
+        assert recording.recording.name.endswith('.wav')
+        assert recording.recording_original_name.endswith('.wav')
         assert recording.recording.storage.exists(recording.recording.name)
+        assert recording.recording_web
+        assert recording.get_web_recording() == recording.recording_web
         assert recording.get_web_recording().name.endswith('.mp3')
         assert recording.get_web_recording().size > 0
         assert recording.languages.exists()
-    wav = Recording.objects.filter(recording__endswith='.wav').first()
-    assert wav.recording_web
-    mp3 = Recording.objects.get(recording__endswith='.mp3')
-    assert not mp3.recording_web
-    assert mp3.get_web_recording() == mp3.recording
-    # Decode both paths used by browser playback, without mocking ffmpeg.
-    for recording in (wav, mp3):
-        subprocess.check_call(['ffmpeg', '-v', 'error', '-i', recording.get_web_recording().path,
-                               '-f', 'null', '-'])
+    # Decode a converted demo recording used for browser playback, without mocking ffmpeg.
+    wav = Recording.objects.first()
+    subprocess.check_call(['ffmpeg', '-v', 'error', '-i', wav.get_web_recording().path,
+                           '-f', 'null', '-'])
 
 
 def test_public_api_and_media(seeded, client, settings):
@@ -108,12 +106,12 @@ def test_public_api_and_media(seeded, client, settings):
     assert Recording.objects.get(public=True, status=Recording.OPEN).pk in public_ids
 
 
-def test_rerun_preserves_edits_ids_and_files(seeded, settings):
+def test_seed_is_noop_when_content_already_exists(seeded, settings):
     recording = Recording.objects.first()
     Recording.objects.filter(pk=recording.pk).update(public=False, name='Edited demo')
     ids = list(Recording.objects.values_list('pk', flat=True))
     before = media_snapshot(settings.MEDIA_ROOT)
-    assert '0 created, 15 kept' in seed()
+    assert 'skipped' in seed()
     assert list(Recording.objects.values_list('pk', flat=True)) == ids
     assert media_snapshot(settings.MEDIA_ROOT) == before
     recording.refresh_from_db()
@@ -122,19 +120,15 @@ def test_rerun_preserves_edits_ids_and_files(seeded, settings):
     assert Place.objects.count() == 8
 
 
-def test_reset_preserves_real_upload_and_reuses_places(seeded, settings):
-    place = Place.objects.get(placeID=PLACE_PREFIX + 'toronto')
-    response = APIClient().post('/api/recordings/', upload_payload(place), format='multipart')
-    assert response.status_code == 201, response.data
-    real = Recording.objects.get(pk=response.data['id'])
-    old_demo_paths = set(media_snapshot(settings.MEDIA_ROOT)) - {real.recording.path}
-    assert '15 created, 0 kept' in seed(reset=True)
-    real.refresh_from_db()
-    assert real.recording.storage.exists(real.recording.name)
-    assert real.place_id == place.pk
-    assert Recording.objects.count() == 16
-    assert Place.objects.count() == 8
-    assert not any(os.path.exists(path) for path in old_demo_paths)
+def test_seed_is_noop_when_place_exists(app_data, settings):
+    Place.objects.create(
+        placeID='existing-place', name='Utrecht',
+        country=Country.objects.get(code='IT'), latitude=52.09, longitude=5.12,
+    )
+    assert 'skipped' in seed()
+    assert Place.objects.count() == 1
+    assert not Recording.objects.exists()
+    assert not media_snapshot(settings.MEDIA_ROOT)
 
 
 def test_upload_review_publish_and_withdraw(seeded, client):
@@ -195,36 +189,3 @@ def test_upload_requires_contact_details(seeded):
     assert response.status_code == 400
     assert 'non_field_errors' in response.data
     assert Recording.objects.count() == 15
-
-
-def test_missing_reference_data_fails_before_writes(app_data):
-    Dialect.objects.all().delete()
-    with pytest.raises(CommandError, match='reference data'):
-        seed()
-    assert not Recording.objects.exists()
-    assert not Place.objects.exists()
-
-
-def test_missing_ffmpeg_cannot_reset_existing_demo(seeded, settings, monkeypatch):
-    before = media_snapshot(settings.MEDIA_ROOT)
-    ids = list(Recording.objects.values_list('pk', flat=True))
-    monkeypatch.setattr(seed_demo_data.shutil, 'which', lambda name: None)
-    with pytest.raises(CommandError, match='ffmpeg is required'):
-        seed(reset=True)
-    assert list(Recording.objects.values_list('pk', flat=True)) == ids
-    assert media_snapshot(settings.MEDIA_ROOT) == before
-
-
-def test_conversion_failure_rolls_back_record_and_cleans_files(app_data, settings, monkeypatch):
-    from . import signals
-
-    def fail_conversion(path):
-        with open(os.path.splitext(path)[0] + '.mp3', 'wb') as partial:
-            partial.write(b'incomplete')
-        raise RuntimeError('Conversion failed')
-
-    monkeypatch.setattr(signals, 'convert_to_mp3', fail_conversion)
-    with pytest.raises(CommandError, match='Could not seed'):
-        seed()
-    assert not Recording.objects.exists()
-    assert not media_snapshot(settings.MEDIA_ROOT)

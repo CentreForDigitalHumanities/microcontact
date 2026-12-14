@@ -1,28 +1,30 @@
 """Fictional profiles for the project's 2018-era research workflow.
 
 The source labels and place IDs are reserved for seed_demo_data. Names and
-contact details are invented; coordinates describe real cities. Audio is
-generated separately and contains tones, not dialect speech.
+contact details are invented; coordinates describe real cities. Audio comes
+from demo.wav and contains synthetic tones, not dialect speech.
 """
 
+import os
+
+AUDIO_PATH = os.path.join(os.path.dirname(__file__), 'demo.wav')
 SOURCE_PREFIX = 'Microcontact demo v1: '
 PLACE_PREFIX = 'microcontact-demo-v1-'
 
-# slug, display name, country code, latitude, longitude
 PLACES = (
-    ('buenos-aires', 'Buenos Aires', 'AR', -34.6037, -58.3816),
-    ('sao-paulo', 'São Paulo', 'BR', -23.5505, -46.6333),
-    ('toronto', 'Toronto', 'CA', 43.6532, -79.3832),
-    ('montreal', 'Montréal', 'CA', 45.5017, -73.5673),
-    ('new-york', 'New York', 'US', 40.7128, -74.0060),
-    ('naples', 'Napoli', 'IT', 40.8518, 14.2681),
-    ('siena', 'Siena', 'IT', 43.3188, 11.3308),
-    ('caxias-do-sul', 'Caxias do Sul', 'BR', -29.1678, -51.1794),
+    dict(slug='buenos-aires', name='Buenos Aires', country='AR', latitude=-34.6037, longitude=-58.3816),
+    dict(slug='sao-paulo', name='São Paulo', country='BR', latitude=-23.5505, longitude=-46.6333),
+    dict(slug='toronto', name='Toronto', country='CA', latitude=43.6532, longitude=-79.3832),
+    dict(slug='montreal', name='Montréal', country='CA', latitude=45.5017, longitude=-73.5673),
+    dict(slug='new-york', name='New York', country='US', latitude=40.7128, longitude=-74.0060),
+    dict(slug='naples', name='Napoli', country='IT', latitude=40.8518, longitude=14.2681),
+    dict(slug='siena', name='Siena', country='IT', latitude=43.3188, longitude=11.3308),
+    dict(slug='caxias-do-sul', name='Caxias do Sul', country='BR', latitude=-29.1678, longitude=-51.1794),
 )
 
 # Use the Italian reference names installed by the data migrations, not PKs.
 # Field values use Recording's existing choice codes. Omitted values default
-# to reviewed/public, self-uploaded, and WAV audio in the command.
+# to reviewed/public and self-uploaded in the command.
 PROFILES = (
     dict(
         slug='rosa-buenos-aires', name='Rosa Esposito', place='buenos-aires',
@@ -63,7 +65,6 @@ PROFILES = (
         slug='luca-toronto', name='Luca Russo', place='toronto',
         dialect='Napoletano (Campano)', languages=('inglese', 'italiano'),
         age=(31, 35), sex='a', education='u', generation='b',
-        extension='mp3',
     ),
     dict(
         slug='paolo-montreal', name='Paolo Costa', place='montreal',

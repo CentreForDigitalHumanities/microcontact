@@ -8,39 +8,19 @@ python manage.py migrate
 python manage.py seed_demo_data
 ```
 
-The command requires the existing audio dependency, `ffmpeg`. It creates 15
-recordings at eight locations across Argentina, Brazil, Canada, Italy and the
-USA, using the countries, dialects, languages and age categories installed by
-migrations. All nine dialect categories occur in the public examples. The
-profiles include first- and second-generation speakers, several education and
-age groups, multilingual speakers, and uploads on a relative's behalf. Years
-and ages describe fictional profiles from the research period around 2018.
+The command is meant for local development on PostgreSQL (as in the Compose
+setup) and only runs when the database has no `Place` or `Recording` records;
+otherwise it is a no-op.
 
 There are 12 public recordings and three private ones: open/pending, reviewed
 but unpublished, and censored. Seven locations appear as map markers; Caxias do
 Sul has only a private recording and should have no marker. Buenos Aires has
 three public dialects to exercise the pie marker and grouped recording list.
 
-Audio consists of two-second synthetic tones, **not dialect speech**. Fourteen
-WAV files go through the regular rename and MP3 conversion signals; one MP3
-exercises direct playback without conversion. Names are prefixed with `Demo:`,
-emails use `example.invalid`, and data-source labels start with
-`Microcontact demo v1:`. No external data or Google requests are needed to seed.
+Audio comes from `recordings/demo.wav` (a small file with a synthetic tone).
 
-Rerunning the command skips existing demo recordings, preserving IDs, media,
-and edits made while testing moderation. To restore the original scenarios:
-
-```sh
-python manage.py seed_demo_data --reset
-```
-
-Reset deletes and recreates only recordings with the command's exact reserved
-data-source labels, including their audio; recording IDs and URLs will change.
-It retains places, reference lists, users and unrelated uploads. Keep the demo
-data-source labels intact so the command can recognize its records. Demo place
-IDs start with `microcontact-demo-v1-`; they are synthetic identifiers, not
-Google Place IDs, so a subsequent Google-selected upload can create a separate
-place for the same city.
+To start again from a clean slate in the container setup, remove the Compose
+volumes (`podman compose down -v`) and seed again.
 
 ### Model and workflow
 
@@ -77,13 +57,12 @@ public responses; a separate admin permission controls their visibility.
    admin page can serve as the upload file. The new upload should be open and
    private; publish it in admin, reload the map, and check playback.
 5. Clear `public` in admin and reload to check that the contribution disappears.
-   Reset restores the tagged demo scenarios; manually submitted uploads remain.
 
-The integration tests exercise seeding, repeat/reset behavior, real audio
+The integration tests exercise seeding, empty-database guard, real audio
 conversion, API/media access, upload validation and admin publication:
 
 ```sh
-DJANGO_SETTINGS_MODULE=microcontact.settings python -m pytest recordings/seed_demo_data_test.py
+podman compose exec app python -m pytest recordings/seed_demo_data_test.py
 ```
 
 These tests use a temporary database and media directory. They do not automate

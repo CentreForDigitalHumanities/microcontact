@@ -46,13 +46,10 @@ podman compose exec app python manage.py seed_demo_data
 ```
 
 This adds 15 recordings (12 public, three private) at eight locations, reusing
-the migrated reference data. It is safe to rerun: existing demo recordings and
-moderation edits are kept. To recreate only the tagged demo recordings and
-their audio:
-
-```sh
-podman compose exec app python manage.py seed_demo_data --reset
-```
+the migrated reference data, and converts copies of `recordings/demo.wav` into
+`MEDIA_ROOT`. It only runs when the database has no `Place` or `Recording`
+records; otherwise it is a no-op. For a clean slate, recreate the Compose
+volumes with `podman compose down -v`.
 
 ## Podman vs Docker notes
 
