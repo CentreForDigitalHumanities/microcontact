@@ -49,23 +49,30 @@ Make sure that your virtual environment is activated, then run `grunt`. This wil
   - Run all unit tests once (this relies on you having installed `pytest`).
   - Run the Django-based development server on `localhost:8000/`.
   - Watch all sources for changes, automatically recompiling static assets, re-running unit tests and reloading any open browser tabs where applicable.
-  - Recompile and rerun the functional tests when changed. Note that the functional tests are not automatically rerun when you change source files. Functional tests are further discussed below.
 
 All subprocesses log to the same single terminal that you run `grunt` from, so the output will be a mess at first. After that, however, you will be grateful for the combined output, as any server hiccups, test failures and compilation errors will automatically come to your attention from a single window. This process keeps running until you kill it with `ctrl-c`.
 
 At your option, you may also run any of the tasks above separately. The required commands are listed below with pointers to further documentation. Refer to the `Gruntfile.coffee` for the definitions and configuration of the Grunt-based tasks.
 
   - `grunt handlebars` to precompile all Mustache templates except for the `index.mustache` to a single `templates.js` ([grunt-contrib-handlebars][13]).
-  - `grunt coffee` to compile all CoffeeScript sources to JavaScript ([grunt-contrib-coffee][3]). `grunt coffee:compile` to limit compilation to the client side scripts or `grunt coffee:functional` to limit compilation to the functional tests.
-  - `grunt newer:coffee`, `grunt newer:coffee:compile` or `grunt newer:coffee:functional` to do the same but only with changed sources ([grunt-newer][15]).
+  - `grunt coffee` to compile all CoffeeScript sources to JavaScript ([grunt-contrib-coffee][3]).
   - `grunt clean:develop compile-handlebars:develop` to generate the `index.html` ([grunt-compile-handlebars][4]). The `clean` step is necessary because `compile-handlebars` appends to output files instead of replacing them.
   - `grunt sass postcss` to compile the stylesheets from Sass to CSS ([grunt-sass][18], [grunt-postcss][19]).
   - `grunt symlink` to ensure that the `/bower_components` are accessible from within the `/.tmp` ([grunt-contrib-symlink][6]).
   - `grunt compile` to do all of the above.
   - `grunt server` or `python manage.py runserver` to run just the development server ([django-admin][12]). Keeps running.
-  - `grunt watch` to automatically recompile, retest and reload when files change ([grunt-contrib-watch][10]). This includes the functional tests as described above. Note that if you start the development server before the watch task, livereload will not work until you manually refresh your browser tab. Keeps running.
-  - `grunt casperjs` to run all functional tests. This assumes that you already compiled the CoffeeScript sources. ([grunt-casperjs][16], [CasperJS][17])
-  - `grunt newer:casperjs` to run only the functional tests that you edited and recompiled.
+  - `grunt watch` to automatically recompile, retest and reload when files change ([grunt-contrib-watch][10]). Note that if you start the development server before the watch task, livereload will not work until you manually refresh your browser tab. Keeps running.
+
+Browser functional tests
+------------------
+Start the application, then run the following from a Python virtual environment on the host.
+The test uses Chromium and the real Google Maps API, so it needs network access and a configured Maps key
+
+```sh
+python -m pip install -r functional-tests/requirements.txt
+python -m playwright install chromium
+python -m pytest functional-tests --base-url http://127.0.0.1:8000
+```
 
 In order to remove generated files but not the `node_modules` or the `bower_components`, run `grunt clean:all` ([grunt-contrib-clean][11]).
 
@@ -94,7 +101,6 @@ Directory reference
 
     project root                 (whatever you called it)
     ├── .editorconfig            notation conventions, in-VCS
-    ├── .functional-tests        functional tests compiled to JS, out-of-VCS
     ├── .gitignore
     ├── .tmp/                    generated static assets for dev., out-of-VCS
     ├── Gruntfile.coffee         task configuration, in-VCS
@@ -109,7 +115,7 @@ Directory reference
     │   └── template/
     ├── config.py                presumed to be written by you, out-of-VCS
     ├── dist/                    generated static assets for depl., out-of-VCS
-    ├── functional-tests         functional test sources in Coffee, in-VCS
+    ├── functional-tests         browser tests in Python, in-VCS
     ├── manage.py                backend manager, in-VCS
     ├── media/                   file uploads, out-of-VCS
     ├── microcontact             the Django project package, in-VCS
@@ -141,9 +147,6 @@ Directory reference
 [12]: https://docs.djangoproject.com/en/5.2/ref/django-admin/
 [13]: https://www.npmjs.com/package/grunt-contrib-handlebars
 [14]: https://docs.djangoproject.com/en/5.2/topics/migrations/
-[15]: https://www.npmjs.com/package/grunt-newer
-[16]: https://www.npmjs.com/package/grunt-casperjs
-[17]: http://docs.casperjs.org/
 [18]: https://www.npmjs.com/package/grunt-sass
 [19]: https://www.npmjs.com/package/grunt-postcss
 [20]: https://docs.djangoproject.com/en/5.2/howto/deployment/

@@ -11,7 +11,8 @@
 .cache
 .grunt
 _SpecRunner.html
-/.functional-tests
+/test-results
+/.venv
 .gmapikey
 .DS_Store
 env

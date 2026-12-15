@@ -14,4 +14,4 @@ media
 env
 .venv
 _SpecRunner.html
-.functional-tests
+test-results
