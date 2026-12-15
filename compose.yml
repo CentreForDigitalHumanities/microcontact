@@ -2,7 +2,7 @@ name: microcontact
 
 services:
   db:
-    image: docker.io/library/postgres:18
+    image: docker.io/library/postgres:19
     environment:
       POSTGRES_DB: ${DJANGO_DB_NAME:-microcontact}
       POSTGRES_USER: ${DJANGO_DB_USER:-microcontact}
