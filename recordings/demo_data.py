@@ -82,7 +82,7 @@ PROFILES = (
     dict(
         slug='alex-new-york', name='Alex Moretti', place='new-york',
         dialect='altro', languages=('inglese', 'altro'),
-        age=(26, 30), sex='c', education='u', generation='b', status='c',
+        age=(26, 30), sex='c', education='u', generation='b',
     ),
     dict(
         slug='giuseppe-naples', name='Giuseppe De Luca', place='naples',

@@ -21,8 +21,8 @@ Audio comes from `recordings/demo.wav` (a small file with a synthetic tone).
 To start again from a clean slate in the container setup, remove the Compose
 volumes (`podman compose down -v`) and seed again.
 
-The integration tests exercise seeding, empty-database guard, real audio
-conversion, API/media access, upload validation and admin publication:
+The integration tests exercise seeding, the empty-database guard, real audio
+conversion, and public API/media access:
 
 ```sh
 podman compose exec app python -m pytest recordings/seed_demo_data_test.py
