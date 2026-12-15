@@ -13,11 +13,8 @@ charset-normalizer==3.5.3
 django==5.2.20
     # via
     #   -r requirements.in
-    #   django-auth-ldap
     #   django-phonenumber-field
     #   djangorestframework
-django-auth-ldap==5.4.0
-    # via -r requirements.in
 django-phonenumber-field==9.0.0
     # via -r requirements.in
 djangorestframework==3.18.3
@@ -34,12 +31,6 @@ pluggy==1.7.0
     # via pytest
 psycopg2==2.9.13
     # via -r requirements.in
-pyasn1==0.6.5
-    # via
-    #   pyasn1-modules
-    #   python-ldap
-pyasn1-modules==0.4.2
-    # via python-ldap
 pygments==2.21.0
     # via pytest
 pytest==9.2.0
@@ -48,10 +39,6 @@ pytest==9.2.0
     #   pytest-django
 pytest-django==4.14.0
     # via -r requirements.in
-python-ldap==3.4.8
-    # via
-    #   -r requirements.in
-    #   django-auth-ldap
 python-magic==0.4.27
     # via -r requirements.in
 requests==2.34.2

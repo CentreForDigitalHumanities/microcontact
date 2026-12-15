@@ -30,11 +30,10 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTEST_ADDOPTS="-o cache_dir=/tmp/pytest_cache"
 
-# Build and runtime dependencies for python-ldap, psycopg2,
-# python-magic, and ffmpeg (AMR/WAV -> MP3 conversion in recordings/convert_audio.py).
+# Build and runtime dependencies
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        gcc libc6-dev libldap-dev libsasl2-dev libpq-dev \
+        gcc libc6-dev libpq-dev \
         libmagic1t64 ffmpeg \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 1000 --create-home app
