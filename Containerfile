@@ -5,8 +5,7 @@ WORKDIR /src
 
 COPY package.json package-lock.json bower.json ./
 RUN npm ci --no-audit --no-fund \
-    && npm install --global bower@1.8.14 \
-    && bower install --allow-root --config.interactive=false --config.analytics=false
+    && ./node_modules/.bin/bower install --allow-root --config.interactive=false --config.analytics=false
 
 COPY Gruntfile.coffee ./
 COPY grunt-tasks ./grunt-tasks

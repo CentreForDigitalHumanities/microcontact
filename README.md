@@ -23,7 +23,7 @@ The needed dependencies on Debian trixie are `libmagic1t64 ffmpeg` for audio pro
 
 Create and activate a Python 3.14 virtual environment, then run `python -m pip install -r requirements.txt`.
 
-For the JavaScript dependencies, install NPM, Bower and Grunt, then run `npm install` and `bower install`. For deployment, you can run `bower install` with the `--production` flag in order to skip development-only packages.
+For the JavaScript dependencies, install Node.js and npm, then run `npm ci`. For local development, also run `npx bower install` to install all frontend dependencies. For deployment, `npm run dist` installs production Bower dependencies and builds the optimized assets automatically.
 
 For audio conversion, get ffmpeg. See instructions for Windows, OS X and Ubuntu [here][21].
 
@@ -86,7 +86,7 @@ this will cause the Django application to take the `index.html` and other static
 
 Deployment
 ----------
-An optimized version of the static assets can be obtained by running `grunt dist`. The optimized files are put in the `/dist` project subdirectory. In this case, most of the external libraries are fetched from CDNs in their minified forms.
+An optimized version of the static assets can be obtained by running `npm ci` followed by `npm run dist`. The optimized files are put in the `/dist` project subdirectory. In this case, most of the external libraries are fetched from CDNs in their minified forms.
 
 You are advised to run the Django-based backend as a WSGI application from your favourite HTTP server. See [Deploying Django][20].
 
