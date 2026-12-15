@@ -109,10 +109,14 @@ module.exports = (grunt) ->
 		sass:
 			compile:
 				options:
-					includePaths: [
+					implementation: require 'sass'
+					# Suppress deprecation warnings from Bootstrap Sass 3.x.
+					quietDeps: true
+					# Sass entry points use deprecated @import syntax.
+					silenceDeprecations: ['import']
+					loadPaths: [
 						'bower_components/bootstrap-sass/assets/stylesheets'
 					]
-					sourceComments: true
 				expand: true
 				cwd: '<%= source %>/<%= style %>'
 				src: ['*.sass', '*.scss']

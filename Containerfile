@@ -1,8 +1,5 @@
 # Microcontact development container image (rootless Podman / Docker Compose).
-#
-# Uses a two-stage build to facilitate compiling the Grunt/CoffeeScript/Sass
-# frontend. With node-sass 4.14 this requires Node 12.
-FROM docker.io/library/node:12-bullseye AS assets
+FROM docker.io/library/node:26-trixie AS assets
 
 WORKDIR /src
 
