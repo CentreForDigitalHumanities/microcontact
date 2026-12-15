@@ -19,7 +19,7 @@ You need to obtain an API key for Google Maps in order for the frontend applicat
 Dependencies
 ------------
 
-The needed dependencies on Debian trixie are: `build-essential python3-dev libpq-dev` to build `psycopg2`, and `libmagic1t64 ffmpeg` for audio processing.
+The needed dependencies on Debian trixie are `libmagic1t64 ffmpeg` for audio processing.
 
 Create and activate a Python 3.14 virtual environment, then run `python -m pip install -r requirements.txt`.
 

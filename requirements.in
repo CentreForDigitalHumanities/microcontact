@@ -1,7 +1,7 @@
 Django>=5.2.8,<6
 djangorestframework>=3.16,<4
 django-phonenumber-field[phonenumberslite]>=8,<10
-psycopg2>=2.9,<3
+psycopg[binary]>=3.3,<4
 python-magic>=0.4.27,<0.5
 requests>=2.32,<3
 pytest>=8,<10

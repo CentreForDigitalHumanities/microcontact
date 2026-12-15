@@ -29,8 +29,10 @@ phonenumberslite==9.0.45
     # via django-phonenumber-field
 pluggy==1.7.0
     # via pytest
-psycopg2==2.9.13
+psycopg==3.3.10
     # via -r requirements.in
+psycopg-binary==3.3.10
+    # via psycopg
 pygments==2.21.0
     # via pytest
 pytest==9.2.0
