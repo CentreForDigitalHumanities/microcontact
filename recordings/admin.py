@@ -46,7 +46,7 @@ class RecordingAdmin(admin.ModelAdmin):
         Return the former name of the file from the Recording instance.
 
         This is basically a trick to rename the column in `list_display`,
-        see https://docs.djangoproject.com/en/1.8/ref/contrib/admin/#django.contrib.admin.ModelAdmin.list_display.
+        see https://docs.djangoproject.com/en/5.2/ref/contrib/admin/#django.contrib.admin.ModelAdmin.list_display.
         """
         return instance.recording_original_name
 

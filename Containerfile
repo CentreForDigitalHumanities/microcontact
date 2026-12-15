@@ -16,7 +16,7 @@ COPY grunt-tasks ./grunt-tasks
 COPY client ./client
 RUN ./node_modules/.bin/grunt compile
 
-FROM docker.io/library/python:3.7-slim
+FROM docker.io/library/python:3.14-slim-trixie
 
 # Keep Python bytecode and pytest cache out of /app so the container does not
 # write into bind-mounted source directories. This lets non-root USER app work
@@ -30,12 +30,12 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTEST_ADDOPTS="-o cache_dir=/tmp/pytest_cache"
 
-# Build and runtime dependencies for python-ldap/pyldap, psycopg2,
+# Build and runtime dependencies for python-ldap, psycopg2,
 # python-magic, and ffmpeg (AMR/WAV -> MP3 conversion in recordings/convert_audio.py).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        gcc libc6-dev libldap2-dev libsasl2-dev libpq-dev libffi-dev \
-        libmagic1 ffmpeg \
+        gcc libc6-dev libldap-dev libsasl2-dev libpq-dev \
+        libmagic1t64 ffmpeg \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 1000 --create-home app
 
