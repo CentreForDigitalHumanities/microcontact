@@ -1,7 +1,6 @@
 define [
 	'backbone'
 	'underscore'
-	'plyr'
 	'templates'
 	'util/dialects'
 	'util/ageCategories'
@@ -9,7 +8,7 @@ define [
 	'util/educationLevels'
 	'util/languages'
 	'bootstrap/popover'
-], (bb, _, plyr, JST, dialects, ages, sexes, eduLevels, globalLanguages) ->
+], (bb, _, JST, dialects, ages, sexes, eduLevels, globalLanguages) ->
 	'use strict'
 	
 	class ContributionListView extends bb.View
@@ -40,15 +39,4 @@ define [
 			@$el.html @template { city: place.get('name'), sections }
 			@$('[data-toggle="popover"]').popover({ container: 'body' })
 
-			@cleanup()
-			@players = plyr.setup @$('audio').get(),
-				displayDuration: false
 			@
-
-		remove: ->
-			@cleanup()
-			super()
-
-		cleanup: ->
-			if @players?
-				_.forEach @players, (player) -> player.destroy()

@@ -3,7 +3,6 @@
 	(c) 2017 Digital Humanities Lab, Utrecht University
 
 @import bootstrap-custom
-@import plyr
 
 // when screen gets too narrow for navigation buttons
 $nav-break: 470px;
@@ -84,6 +83,9 @@ main
 		max-width: 40%
 
 .contributions-pin
+	width: 400px
+	max-width: 100%
+
 	h2
 		text-align: center
 
@@ -94,11 +96,24 @@ main
 		.contributions-count
 			font-style: italic
 
+	audio
+		display: block
+		width: 100%
+		margin-bottom: 12px
+		color-scheme: light
+		background-color: white
+		border: 1px solid #dbe3e8
+		border-radius: 0
+
+		&::-webkit-media-controls-enclosure
+			background-color: white
+			border-radius: 0
+
+		&::-webkit-media-controls-panel
+			background-color: white
+
 .showDetailsButton
 	float: right
-
-.plyr
-	margin-bottom: 12px
 
 // standard margin for google maps controls that shouldn't touch the edge
 .gmaps-control
