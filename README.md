@@ -4,11 +4,11 @@ Microcontact
 
 Configuration
 -------------
-There are default settings in `microcontact.settings`. It is recommended that you take some time to review these settings and override them where necessary, especially for production use. See the "Database" section below for comments on the `DATABASES` setting in particular.
+Shared settings used across all environments live in `microcontact.settings_common`. Local development defaults (such as SQLite, `DEBUG = True`, `.tmp` static files, and console debug logging) are defined in `microcontact.settings`. See the "Database" section below for comments on the `DATABASES` setting in particular.
 
 For local development use, create a Python module in the project root that starts with `from microcontact.settings import *` and then selectively override settings. Your file will be automatically ignored by git if you call it `config.py`.
 
-For production use, copy `microcontact/settings.py` to a separate file. Put this file elsewhere in the filesystem under restrictive access rights, then modify its contents. There are many settings that need to be overridden because of security considerations; please see the comments.
+For production use, create a separate Python settings module elsewhere in the filesystem under restrictive access rights that starts with `from microcontact.settings_common import *`, and configure the environment-specific settings (`SECRET_KEY`, `ALLOWED_HOSTS`, `DATABASES`, `GMAPIKEY`, `STATIC_ROOT`, `MEDIA_ROOT`, etc.).
 
 In either case, set the environment variable `DJANGO_SETTINGS_MODULE` to the module name of your customized settings in order to use it. Depending on location of your settings module, you may also need to set `PYTHONPATH`. For documentation, see the [Django documentation on settings][1].
 

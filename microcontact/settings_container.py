@@ -1,15 +1,18 @@
-"""Container overrides for microcontact, driven by environment variables.
+"""Container settings for microcontact, driven by environment variables.
 
-The regular development settings in microcontact.settings are left untouched;
-this module only adapts the database, paths, secrets and hosts for the
-container image. The container always uses PostgreSQL (like production).
+Extends microcontact.settings_common with container-specific database,
+static/media paths, secrets and hosts. The container always uses PostgreSQL
+(like production) and serves development frontend assets from .tmp/.
 """
 
 import os
 
-from .settings import *  # noqa: F401,F403
+from .settings_common import *  # noqa: F401,F403
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", SECRET_KEY)
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY",
+    "django-insecure-container-dev-only",
+)
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
 ALLOWED_HOSTS = [
@@ -29,4 +32,10 @@ DATABASES = {
         "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD", ""),
     }
 }
+
+# The container image builds development assets into .tmp via `grunt compile`.
+STATICFILES_DIRS = (
+    os.path.join(BASE_DIR, ".tmp"),
+)
+
 MEDIA_ROOT = os.environ.get("DJANGO_MEDIA_ROOT", "/app/media")
