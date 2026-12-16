@@ -73,22 +73,22 @@ def test_public_api_and_media(app_data, media_urls, client):
     seed()
     public_ids = set(Recording.objects.filter(public=True).values_list('pk', flat=True))
 
-    recordings = client.get('/api/recordings/').json()
+    recordings = client.get('/api/recordings/', secure=True).json()
     assert {row['id'] for row in recordings} == public_ids
     for row in recordings:
         assert PRIVATE_FIELDS.isdisjoint(row)
-        response = client.get(row['recording_web'])
+        response = client.get(row['recording_web'], secure=True)
         assert response.status_code == 200
         # The test client's streaming iterator closes the response on exhaustion.
         # Closing it again can close PostgreSQL's enclosing test transaction.
         assert b''.join(response.streaming_content)
 
-    places = client.get('/api/places/').json()
+    places = client.get('/api/places/', secure=True).json()
     assert {r['id'] for place in places for r in place['recordings']} == public_ids
     assert sum(bool(place['recordings']) for place in places) == 7
 
     for private in Recording.objects.filter(public=False):
-        assert client.get('/api/recordings/{}/'.format(private.pk)).status_code == 404
+        assert client.get('/api/recordings/{}/'.format(private.pk), secure=True).status_code == 404
 
 
 def test_seed_is_noop_when_recording_exists(existing_place, mp3_file, settings):
