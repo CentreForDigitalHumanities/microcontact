@@ -45,20 +45,17 @@ COPY client/image ./client/image
 COPY client/script/mock ./client/script/mock
 
 COPY manage.py conftest.py ./
+COPY container/entrypoint.sh /usr/local/bin/entrypoint.sh
+# Bind-mounted via compose; still copied to keep the container self-contained.
 COPY microcontact ./microcontact
 COPY recordings ./recordings
-COPY container/entrypoint.sh /usr/local/bin/entrypoint.sh
 
-RUN chmod +x /usr/local/bin/entrypoint.sh \
-    && mkdir -p /app/media \
+RUN mkdir -p /app/media \
     && chown app:app /app/media
 
 USER app
 
 EXPOSE 8000
-
-# Preserve Django's KeyboardInterrupt exit path when stopping PID 1.
-STOPSIGNAL SIGINT
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
