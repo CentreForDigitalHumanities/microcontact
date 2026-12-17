@@ -32,7 +32,7 @@ services:
     volumes:
       # Bind-mount only the Python sources rather than the whole repo root so
       # frontend assets built in the image (/app/.tmp, /app/bower_components)
-      # are not shadowed the bind mounts. Grunt's relative symlinks would then
+      # are not shadowed by the bind mounts. Grunt's relative symlinks would then
       # require assets and static/media to be relocated, plus an
       # assets/client -> /app/client symlink.
       - ./microcontact:/app/microcontact
