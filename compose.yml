@@ -1,0 +1,47 @@
+name: microcontact
+
+services:
+  db:
+    image: docker.io/library/postgres:19
+    environment:
+      POSTGRES_DB: ${DJANGO_DB_NAME:-microcontact}
+      POSTGRES_USER: ${DJANGO_DB_USER:-microcontact}
+      POSTGRES_PASSWORD: ${DJANGO_DB_PASSWORD:-microcontact}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Containerfile
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DJANGO_DB_HOST: db
+      DJANGO_DB_NAME: ${DJANGO_DB_NAME:-microcontact}
+      DJANGO_DB_USER: ${DJANGO_DB_USER:-microcontact}
+      DJANGO_DB_PASSWORD: ${DJANGO_DB_PASSWORD:-microcontact}
+    volumes:
+      # Bind-mount only the Python sources rather than the whole repo root so
+      # frontend assets built in the image (/app/.tmp, /app/bower_components)
+      # are not shadowed by the bind mounts. Grunt's relative symlinks would then
+      # require assets and static/media to be relocated, plus an
+      # assets/client -> /app/client symlink.
+      - ./microcontact:/app/microcontact
+      - ./recordings:/app/recordings
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  media:

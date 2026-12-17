@@ -2,12 +2,11 @@
   "name": "microcontact",
   "private": true,
   "dependencies": {
-    "bootstrap-sass": "^3.4.1",
+    "bootstrap-sass": "3.4.1",
     "js-cookie": "^2.2.1",
     "select2": "^4.0.13",
     "requirejs-plugins": "^1.0.3",
     "jquery-validation": "^1.19.2",
-    "plyr": "^2.0.18",
     "i18n": "requirejs-i18n#^2.0.6"
   },
   "devDependencies": {

@@ -1,0 +1,61 @@
+# Microcontact development container image (rootless Podman / Docker Compose).
+FROM docker.io/library/node:26-trixie AS assets
+
+WORKDIR /src
+
+COPY package.json package-lock.json bower.json ./
+RUN npm ci --no-audit --no-fund \
+    && ./node_modules/.bin/bower install --allow-root --config.interactive=false --config.analytics=false
+
+COPY Gruntfile.coffee ./
+COPY grunt-tasks ./grunt-tasks
+COPY client ./client
+RUN ./node_modules/.bin/grunt compile
+
+FROM docker.io/library/python:3.14-slim-trixie
+
+# Keep Python bytecode and pytest cache out of /app so the container does not
+# write into bind-mounted source directories. This lets non-root USER app work
+# on both rootless Podman and Docker without UID-mapping overrides.
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1 \
+    DJANGO_SETTINGS_MODULE=microcontact.settings_container \
+    DJANGO_MEDIA_ROOT=/app/media \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTEST_ADDOPTS="-o cache_dir=/tmp/pytest_cache"
+
+# Dependencies for audio file detection and conversion
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libmagic1t64 ffmpeg \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 1000 --create-home app
+
+WORKDIR /app
+
+COPY requirements.txt ./
+RUN pip install -r requirements.txt
+
+# Grunt compile creates relative symlinks inside .tmp pointing back to
+# bower_components/ and client/, so keep those targets.
+COPY --from=assets /src/bower_components ./bower_components
+COPY --from=assets /src/.tmp ./.tmp
+COPY client/image ./client/image
+COPY client/script/mock ./client/script/mock
+
+COPY manage.py conftest.py ./
+COPY container/entrypoint.sh /usr/local/bin/entrypoint.sh
+# Bind-mounted via compose; still copied to keep the container self-contained.
+COPY microcontact ./microcontact
+COPY recordings ./recordings
+
+RUN mkdir -p /app/media \
+    && chown app:app /app/media
+
+USER app
+
+EXPOSE 8000
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]

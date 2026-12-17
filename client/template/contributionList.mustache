@@ -28,9 +28,7 @@
 							<p>{{>contributionDetailsLanguages}}: {{languages}}</p>
 							{{/languages}}"
 		>{{>contributionShowDetails}}</a>
-		<audio controls>
-			<source src="{{recording_web}}" type="audio/mp3">
-		</audio>								
+		<audio controls preload="none" src="{{recording_web}}"></audio>
 		{{/recordings}}
 	</div>
 {{/sections}}

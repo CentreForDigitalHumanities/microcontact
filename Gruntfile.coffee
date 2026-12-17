@@ -21,7 +21,6 @@ module.exports = (grunt) ->
 		templateSrc: '<%= source %>/<%= template %>'
 		i18n: 'nls'
 		image: 'image'
-		functional: 'functional-tests'
 		stage: '.tmp'
 		dist: 'dist'
 		venv: process.env.VIRTUAL_ENV
@@ -33,7 +32,6 @@ module.exports = (grunt) ->
 				'<%= stage %>'
 				'<%= dist %>'
 				'.grunt'
-				'.<%= functional %>'
 				'.*cache'
 				'**/__pycache__'
 				'**/*.{pyc,pyo}'
@@ -80,12 +78,6 @@ module.exports = (grunt) ->
 					dest: '<%= stage %>/<%= i18n %>/'
 					ext: '.js'
 				}]
-			functional:
-				expand: true
-				cwd: '<%= functional %>'
-				src: ['**/*.coffee']
-				dest: '.<%= functional %>/'
-				ext: '.js'
 
 		'hash-handlebars':
 			compile:
@@ -117,11 +109,14 @@ module.exports = (grunt) ->
 		sass:
 			compile:
 				options:
-					includePaths: [
+					implementation: require 'sass'
+					# Suppress deprecation warnings from Bootstrap Sass 3.x.
+					quietDeps: true
+					# Sass entry points use deprecated @import syntax.
+					silenceDeprecations: ['import']
+					loadPaths: [
 						'bower_components/bootstrap-sass/assets/stylesheets'
-						'bower_components/plyr/src/scss'
 					]
-					sourceComments: true
 				expand: true
 				cwd: '<%= source %>/<%= style %>'
 				src: ['*.sass', '*.scss']
@@ -219,12 +214,6 @@ module.exports = (grunt) ->
 					display: 'full'
 					summary: true
 
-		casperjs:
-			options:
-				silent: true
-			functional:
-				src: ['.<%= functional %>/**/*.js']
-
 		watch:
 			handlebars:
 				files: '<%= handlebars.compile.src %>'
@@ -250,12 +239,6 @@ module.exports = (grunt) ->
 			python:
 				files: ['microcontact/**/*.py', 'recordings/**/*.py']
 				tasks: 'newer:shell:pytest'
-			functional:
-				files: '<%= coffee.functional.src %>'
-				options:
-					cwd:
-						files: '<%= coffee.functional.cwd %>'
-				tasks: ['newer:coffee:functional', 'newer:casperjs:functional']
 			config:
 				files: 'Gruntfile.coffee'
 			livereload:
@@ -288,7 +271,6 @@ module.exports = (grunt) ->
 						select2: 'empty:'
 						'jquery.validate': 'empty:'
 						'jquery.validate.additions': 'empty:'
-						plyr: 'empty:'
 					include: ['main.js', 'nls/en/text', 'nls/en/validation']
 					out: '<%= dist %>/microcontact.js'
 
@@ -333,7 +315,6 @@ module.exports = (grunt) ->
 	grunt.loadNpmTasks 'grunt-shell'
 	grunt.loadNpmTasks 'grunt-concurrent'
 	grunt.loadNpmTasks 'grunt-contrib-jasmine'
-	grunt.loadNpmTasks 'grunt-casperjs'
 	grunt.loadNpmTasks 'grunt-contrib-watch'
 	grunt.loadNpmTasks 'grunt-contrib-requirejs'
 	grunt.loadNpmTasks 'grunt-contrib-cssmin'

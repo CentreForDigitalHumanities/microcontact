@@ -22,7 +22,6 @@ require.config
 		'jquery.validate': '../bower_components/jquery-validation/dist/jquery.validate'
 		'jquery.validate.additions': '../bower_components/jquery-validation/dist/additional-methods'
 		'jquery.validate.localization': '../bower_components/jquery-validation/src/localization'
-		plyr: '../bower_components/plyr/src/js/plyr'
 	shim:
 		'bootstrap/transition': ['jquery']
 		'bootstrap/modal': ['jquery']      # has own CSS component

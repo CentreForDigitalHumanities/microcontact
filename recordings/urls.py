@@ -1,6 +1,4 @@
-# api/urls.py
-
-from django.conf.urls import url, include
+from django.urls import include, path
 from rest_framework import routers
 
 from recordings import views
@@ -14,6 +12,6 @@ router.register(r'age-categories', views.AgeCategoryViewSet)
 router.register(r'recordings', views.RecordingViewSet)
 
 urlpatterns = [
-    url(r'^', include(router.urls)),
-    url(r'^api-auth/', include('rest_framework.urls', namespace='rest_framework')),
+    path('', include(router.urls)),
+    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
 ]
