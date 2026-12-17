@@ -55,10 +55,11 @@ def media_snapshot(directory):
 
 
 def test_seed_creates_demo_recordings_and_playable_audio(app_data):
-    reference_counts = [model.objects.count() for model in (Country, Dialect, Language, AgeCategory)]
+    counts_before = [model.objects.count() for model in (Country, Dialect, Language, AgeCategory)]
 
     assert 'Seeded 15 demo recordings across 8 places.' in seed()
-    assert reference_counts == [model.objects.count() for model in (Country, Dialect, Language, AgeCategory)]
+    counts_after = [model.objects.count() for model in (Country, Dialect, Language, AgeCategory)]
+    assert counts_after == counts_before
     assert Recording.objects.count() == 15
     assert Recording.objects.filter(public=True).count() == 12
     assert Place.objects.count() == 8
