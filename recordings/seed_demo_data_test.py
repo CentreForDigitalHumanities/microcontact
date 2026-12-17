@@ -85,7 +85,9 @@ def test_public_api_and_media(app_data, media_urls, client):
         assert b''.join(response.streaming_content)
 
     places = client.get('/api/places/', secure=True).json()
+    # Every public recording is in a place and every place recording is public.
     assert {r['id'] for place in places for r in place['recordings']} == public_ids
+    # The demo data set has 7 places with recordings.
     assert sum(bool(place['recordings']) for place in places) == 7
 
     for private in Recording.objects.filter(public=False):
