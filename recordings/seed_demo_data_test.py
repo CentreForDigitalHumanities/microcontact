@@ -3,11 +3,9 @@
 import io
 import os
 import subprocess
-from importlib import import_module
 from pathlib import Path
 
 import pytest
-from django.conf.urls.static import static
 from django.core.files.base import ContentFile
 from django.core.management import call_command
 
@@ -20,19 +18,6 @@ def seed():
     output = io.StringIO()
     call_command('seed_demo_data', stdout=output)
     return output.getvalue()
-
-
-@pytest.fixture
-def media_urls(tmp_media_root, settings):
-    # Recreate MEDIA_ROOT route for this test's temporary media directory.
-    # Also ensure DEBUG=True to make static() add media routes.
-    settings.DEBUG = True
-    app_patterns = import_module(settings.ROOT_URLCONF).urlpatterns
-
-    class MediaURLs:
-        urlpatterns = static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) + app_patterns
-
-    settings.ROOT_URLCONF = MediaURLs
 
 
 @pytest.fixture
@@ -72,7 +57,7 @@ def test_seed_creates_demo_recordings_and_playable_audio(app_data):
     subprocess.check_call(['ffmpeg', '-v', 'error', '-i', recording.recording_web.path, '-f', 'null', '-'])
 
 
-def test_public_api_and_media(app_data, media_urls, client):
+def test_public_api_and_media(app_data, client):
     seed()
     public_ids = set(Recording.objects.filter(public=True).values_list('pk', flat=True))
 
@@ -82,9 +67,9 @@ def test_public_api_and_media(app_data, media_urls, client):
         assert PRIVATE_FIELDS.isdisjoint(row)
         response = client.get(row['recording_web'], secure=True)
         assert response.status_code == 200
-        # The test client's streaming iterator closes the response on exhaustion.
-        # Closing it again can close PostgreSQL's enclosing test transaction.
-        assert b''.join(response.streaming_content)
+        # getvalue() exhausts and closes the streaming response; calling close()
+        # again can close PostgreSQL's enclosing test transaction.
+        assert response.getvalue()
 
     places = client.get('/api/places/', secure=True).json()
     # Every public recording is in a place and every place recording is public.
@@ -94,6 +79,8 @@ def test_public_api_and_media(app_data, media_urls, client):
 
     for private in Recording.objects.filter(public=False):
         assert client.get('/api/recordings/{}/'.format(private.pk), secure=True).status_code == 404
+        assert client.get(private.recording.url, secure=True).status_code == 403
+        assert client.get(private.recording_web.url, secure=True).status_code == 403
 
 
 def test_seed_is_noop_when_recording_exists(existing_place, mp3_file, settings):
