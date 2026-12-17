@@ -24,8 +24,8 @@ def seed():
 
 @pytest.fixture
 def media_urls(tmp_media_root, settings):
-    # Django builds static media routes at URL import time. Point them at this
-    # test's media directory and enable the same DEBUG-only serving as runserver.
+    # Recreate MEDIA_ROOT route for this test's temporary media directory.
+    # Also ensure DEBUG=True to make static() add media routes.
     settings.DEBUG = True
     app_patterns = import_module(settings.ROOT_URLCONF).urlpatterns
 
@@ -47,6 +47,7 @@ def existing_place(app_data):
 
 
 def media_snapshot(directory):
+    # Snapshot media paths and mtimes to verify that seeding leaves existing files untouched.
     return {
         path: path.stat().st_mtime_ns
         for path in Path(directory).rglob('*')
@@ -67,6 +68,7 @@ def test_seed_creates_demo_recordings_and_playable_audio(app_data):
     # Decode a converted demo recording used for browser playback, without mocking ffmpeg.
     recording = Recording.objects.first()
     assert recording.recording_web.name.endswith('.mp3')
+    # Read and decode the mp3 audio, discarding the output (null muxer, no output file)
     subprocess.check_call(['ffmpeg', '-v', 'error', '-i', recording.recording_web.path, '-f', 'null', '-'])
 
 

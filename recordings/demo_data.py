@@ -1,8 +1,8 @@
 """Fictional profiles for the project's 2018-era research workflow.
 
-The source labels and place IDs are reserved for seed_demo_data. Names and
-contact details are invented; coordinates describe real cities. Audio comes
-from demo.wav and contains synthetic tones, not dialect speech.
+The source labels and place IDs are reserved for the seed_demo_data management command.
+Names and contact details are invented; coordinates describe real cities.
+Audio comes from demo.wav and contains synthetic tones, not dialect speech.
 """
 
 import os
@@ -24,7 +24,7 @@ PLACES = (
 
 # Use the Italian reference names installed by the data migrations, not PKs.
 # Field values use Recording's existing choice codes. Omitted values default
-# to reviewed/public and self-uploaded in the command.
+# to reviewed/public and self-uploaded in the seed_demo_data command.
 PROFILES = (
     {
         'slug': 'rosa-buenos-aires',

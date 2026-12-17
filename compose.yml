@@ -30,8 +30,11 @@ services:
       DJANGO_DB_USER: ${DJANGO_DB_USER:-microcontact}
       DJANGO_DB_PASSWORD: ${DJANGO_DB_PASSWORD:-microcontact}
     volumes:
-      # Bind-mount only the Python source packages rather than the whole repo
-      # root so compiled assets (/app/.tmp, /app/bower_components) stay intact.
+      # Bind-mount only the Python sources rather than the whole repo root so
+      # frontend assets built in the image (/app/.tmp, /app/bower_components)
+      # are not shadowed the bind mounts. Grunt's relative symlinks would then
+      # require assets and static/media to be relocated, plus an
+      # assets/client -> /app/client symlink.
       - ./microcontact:/app/microcontact
       - ./recordings:/app/recordings
       - media:/app/media
