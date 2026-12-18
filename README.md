@@ -90,7 +90,8 @@ An optimized version of the static assets can be obtained by running `npm ci` fo
 
 You are advised to run the Django-based backend as a WSGI application from your favourite HTTP server. See [Deploying Django][20].
 
-Serve the static assets under `/static/`.
+Serve only static assets under `/static/`.
+Keep `MEDIA_ROOT` outside the public web root.
 
 Containers
 ----------
