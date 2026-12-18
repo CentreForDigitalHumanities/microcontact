@@ -1,7 +1,6 @@
 import requests
 
 from django.conf import settings
-from django.core.exceptions import PermissionDenied
 from django.core.files.storage import default_storage
 from django.http import FileResponse, Http404, HttpResponse
 from django.views.decorators.http import require_safe
@@ -9,9 +8,9 @@ from django.views.decorators.http import require_safe
 
 @require_safe
 def serve_media(request, path, can_access):
-    # Check access first so a denial doesn't reveal whether the file exists.
+    # Return the same response for denied and missing paths to avoid revealing files.
     if not can_access(request.user, path):
-        raise PermissionDenied
+        raise Http404
 
     try:
         file = default_storage.open(path, 'rb')

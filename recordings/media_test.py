@@ -27,7 +27,7 @@ def assert_serves_file(client, file):
 def test_publication_controls_media_access(client, recording):
     files = (recording.recording, recording.recording_web)
     for file in files:
-        assert client.get(file.url, secure=True).status_code == 403
+        assert client.get(file.url, secure=True).status_code == 404
 
     recording.public = True
     recording.save(update_fields=['public'])
@@ -41,7 +41,7 @@ def test_private_media_requires_recording_permission(client, django_user_model, 
     user = django_user_model.objects.create_user(username='reviewer')
     client.force_login(user)
     for file in files:
-        assert client.get(file.url, secure=True).status_code == 403
+        assert client.get(file.url, secure=True).status_code == 404
 
     user.user_permissions.add(Permission.objects.get(
         content_type__app_label='recordings', codename=codename,
@@ -50,15 +50,15 @@ def test_private_media_requires_recording_permission(client, django_user_model, 
         assert_serves_file(client, file)
 
 
-def test_unregistered_file_is_denied(app_data, client, admin_client):
-    name = default_storage.save('other/notes.txt', ContentFile(b'private'))
+def test_unregistered_file_is_not_found(app_data, client, admin_client):
+    name = default_storage.save('other/speech.amr', ContentFile(b'private'))
     url = default_storage.url(name)
-    assert client.get(url, secure=True).status_code == 403
-    assert admin_client.get(url, secure=True).status_code == 403
+    assert client.get(url, secure=True).status_code == 404
+    assert admin_client.get(url, secure=True).status_code == 404
 
 
-def test_missing_file_returns_403_unauthorized_and_404_authorized(client, admin_client, recording):
+def test_missing_file_returns_404(client, admin_client, recording):
     Path(recording.recording.path).unlink()
     url = recording.recording.url
-    assert client.get(url, secure=True).status_code == 403
+    assert client.get(url, secure=True).status_code == 404
     assert admin_client.get(url, secure=True).status_code == 404
